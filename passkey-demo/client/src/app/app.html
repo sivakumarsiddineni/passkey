@@ -1,0 +1,33 @@
+<main class="card">
+  <h1>🔐 Passkey Demo</h1>
+
+  @if (!supported) {
+    <p class="error">Passkeys (WebAuthn) are not supported in this browser.</p>
+  } @else if (me(); as m) {
+    <h2>Welcome, {{ m.user.username }}</h2>
+    <h3>Your passkeys ({{ m.passkeys.length }})</h3>
+    <ul>
+      @for (p of m.passkeys; track p.id) {
+        <li><code>{{ p.id.slice(0, 16) }}…</code> · {{ p.createdAt | date: 'medium' }}</li>
+      }
+    </ul>
+    <div class="row">
+      <button (click)="addPasskey()" [disabled]="busy()">Add another passkey</button>
+      <button class="secondary" (click)="signOut()">Sign out</button>
+    </div>
+  } @else {
+    <section>
+      <h2>Sign in</h2>
+      <button (click)="signIn()" [disabled]="busy()">Sign in with passkey</button>
+    </section>
+    <hr />
+    <section>
+      <h2>New here?</h2>
+      <input [(ngModel)]="username" placeholder="Choose a username" />
+      <button (click)="signUp()" [disabled]="busy() || !username.trim()">Create account with passkey</button>
+    </section>
+  }
+
+  @if (message()) { <p class="ok">{{ message() }}</p> }
+  @if (error()) { <p class="error">{{ error() }}</p> }
+</main>
